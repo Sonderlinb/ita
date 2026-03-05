@@ -5,7 +5,7 @@ namespace CatalogService.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class ProductController : ControllerBase
+public class CatalogController : ControllerBase
 {
     private static List<Product> _products = new List<Product>() {
         new () {
@@ -23,9 +23,9 @@ public class ProductController : ControllerBase
     }
 };
 
-    private readonly ILogger<ProductController> _logger;
+    private readonly ILogger<CatalogController> _logger;
 
-    public ProductController(ILogger<ProductController> logger)
+    public CatalogController(ILogger<CatalogController> logger)
     {
         _logger = logger;
     }
