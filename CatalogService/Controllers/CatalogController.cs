@@ -1,7 +1,7 @@
 ﻿﻿using Microsoft.AspNetCore.Mvc;
-using Models;
+using CatalogService.Models;
 
-namespace UserService.Controllers;
+namespace CatalogService.Controllers;
 
 [ApiController]
 [Route("[controller]")]
@@ -23,9 +23,9 @@ public class ProductController : ControllerBase
     }
 };
 
-    private readonly ILogger<UserController> _logger;
+    private readonly ILogger<ProductController> _logger;
 
-    public ProductController(ILogger<UserController> logger)
+    public ProductController(ILogger<ProductController> logger)
     {
         _logger = logger;
     }
