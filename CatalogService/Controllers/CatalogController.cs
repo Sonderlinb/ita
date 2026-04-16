@@ -1,38 +1,73 @@
 ﻿﻿using Microsoft.AspNetCore.Mvc;
 using CatalogService.Models;
+using CatalogService.Repositories;
 
 namespace CatalogService.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("products")]
 public class CatalogController : ControllerBase
 {
-    private static List<Product> _products = new List<Product>() {
-        new () {
-         Id = new Guid("7125e019-c469-4dbd-93e5-426de6652523"),
-         Name = "Salmon Fillet",
-         Description = "Fresh salmon fillet",
-         Price = 12.99m,
-         Brand = "FishmongerX",
-         Manufacturer = "Fish Supplier",
-         Model = "Standard",
-         ImageUrl = "https://example.com/salmon.jpg",
-         ProductUrl = "https://example.com/salmon",
-         ReleaseDate = DateTime.Now,
-         ExpiryDate = DateTime.Now.AddDays(3), // Example expiry date 3 days from now
-    }
-};
-
     private readonly ILogger<CatalogController> _logger;
+    private readonly IProductRepository _productRepository;
 
-    public CatalogController(ILogger<CatalogController> logger)
+    public CatalogController(ILogger<CatalogController> logger, IProductRepository productRepository)
     {
         _logger = logger;
+        _productRepository = productRepository;
     }
 
-    [HttpGet("{productId}", Name = "GetProductById!")]
-    public Product Get(Guid productId)
+    [HttpGet]
+    public ActionResult<IEnumerable<Product>> GetAll()
     {
-        return _products.Where(c => c.Id == productId).First();
+        var products = _productRepository.GetAll();
+        return Ok(products);
+    }
+
+    [HttpGet("{productId}")]
+    public ActionResult<Product> GetById(string productId)
+    {
+        var product = _productRepository.GetById(productId);
+
+        if (product == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(product);
+    }
+
+    [HttpPost]
+    public ActionResult<Product> Create(Product product)
+    {
+        var createdProduct = _productRepository.Create(product);
+
+        return CreatedAtAction(nameof(GetById), new { productId = createdProduct.Id }, createdProduct);
+    }
+
+    [HttpPut("{productId}")]
+    public ActionResult Update(string productId, Product product)
+    {
+        var updated = _productRepository.Update(productId, product);
+
+        if (!updated)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+
+    [HttpDelete("{productId}")]
+    public ActionResult Delete(string productId)
+    {
+        var deleted = _productRepository.Delete(productId);
+
+        if (!deleted)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
     }
 }

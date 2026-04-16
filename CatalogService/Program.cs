@@ -1,12 +1,33 @@
 using Scalar.AspNetCore;
+using CatalogService.Repositories;
+using CatalogService.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.Configure<MongoDbSettings>(
+    builder.Configuration.GetSection("MongoDbSettings"));
+
+    builder.Services.Configure<MongoDbSettings>(options =>
+{
+    options.ConnectionString =
+        Environment.GetEnvironmentVariable("MONGODB_CONNECTION_STRING")
+        ?? builder.Configuration["MongoDbSettings:ConnectionString"]
+        ?? string.Empty;
+
+    options.DatabaseName =
+        builder.Configuration["MongoDbSettings:DatabaseName"]
+        ?? "CatalogDb";
+
+    options.ProductsCollectionName =
+        builder.Configuration["MongoDbSettings:ProductsCollectionName"]
+        ?? "Products";
+});
+
+builder.Services.AddSingleton<IProductRepository, ProductRepository>();
 
 var app = builder.Build();
 
